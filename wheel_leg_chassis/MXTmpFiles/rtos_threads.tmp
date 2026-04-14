@@ -1,0 +1,72 @@
+/* USER CODE BEGIN Header_KeyTask_Entry */
+/**
+* @brief Function implementing the KeyTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_KeyTask_Entry */
+__weak void KeyTask_Entry(void const * argument)
+{
+#t/* USER CODE BEGIN KeyTask_Entry */
+#t/* Infinite loop */
+#tfor(;;)
+#t{
+#t#tosDelay(1);
+#t}
+#t/* USER CODE END KeyTask_Entry */
+}
+#n
+/* USER CODE BEGIN Header_LcdTask_Entry */
+/**
+* @brief Function implementing the LcdTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_LcdTask_Entry */
+__weak void LcdTask_Entry(void const * argument)
+{
+#t/* USER CODE BEGIN LcdTask_Entry */
+#t/* Infinite loop */
+#tfor(;;)
+#t{
+#t#tosDelay(1);
+#t}
+#t/* USER CODE END LcdTask_Entry */
+}
+#n
+/* USER CODE BEGIN Header_ImuTask_Entry */
+/**
+* @brief Function implementing the ImuTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_ImuTask_Entry */
+__weak void ImuTask_Entry(void const * argument)
+{
+#t/* USER CODE BEGIN ImuTask_Entry */
+#t/* Infinite loop */
+#tfor(;;)
+#t{
+#t#tosDelay(1);
+#t}
+#t/* USER CODE END ImuTask_Entry */
+}
+#n
+/* USER CODE BEGIN Header_MotorTask_F */
+/**
+* @brief Function implementing the MotorTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_MotorTask_F */
+__weak void MotorTask_F(void const * argument)
+{
+#t/* USER CODE BEGIN MotorTask_F */
+#t/* Infinite loop */
+#tfor(;;)
+#t{
+#t#tosDelay(1);
+#t}
+#t/* USER CODE END MotorTask_F */
+}
+#n

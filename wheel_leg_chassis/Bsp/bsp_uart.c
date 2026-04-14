@@ -1,0 +1,248 @@
+#include "bsp_uart.h"
+#include "main.h"
+#include "remote_control.h"
+#include "referee.h"
+#include "referee_data.h"
+
+
+extern UART_HandleTypeDef huart5;
+extern DMA_HandleTypeDef hdma_uart5_rx;
+extern DMA_HandleTypeDef hdma_usart1_rx;
+extern DMA_HandleTypeDef hdma_usart1_tx;
+extern UART_HandleTypeDef huart1;
+extern Referee_System_t  Referee_System;
+
+
+
+__attribute__((section (".AXI_SRAM")))  static uint8_t Rx_Buf[16];
+
+
+static void USER_USART5_RxHandler(UART_HandleTypeDef *huart,uint16_t Size);
+
+static void USER_USART2_RxHandler(UART_HandleTypeDef *huart,uint16_t Size);
+
+static void USER_USART3_RxHandler(UART_HandleTypeDef *huart,uint16_t Size);
+
+static void USART_RxDMA_MultiBuffer_Init(UART_HandleTypeDef *, uint32_t *, uint32_t *, uint32_t );
+
+void USER_USART1_RxHandler(UART_HandleTypeDef *huart);
+/**
+  * @brief  Configures the USART.
+  * @param  None
+  * @retval None
+  */
+void BSP_USART_Init(void){
+
+		
+	USART_DMAEx_MultiBuffer_Init(&huart1,Referee_System.RS_rx_buf[0],Referee_System.RS_rx_buf[1],RS_RX_BUF_NUM,Referee_System.RS_tx_buf,RS_TX_BUF_NUM);
+
+	USART_RxDMA_MultiBuffer_Init(&huart5,(uint32_t *)SBUS_MultiRx_Buf[0],(uint32_t *)SBUS_MultiRx_Buf[1],SBUS_RX_BUF_NUM);
+
+}
+
+/**
+  * @brief  Init the multi_buffer DMA Transfer with interrupt enabled.
+  * @param  huart       pointer to a UART_HandleTypeDef structure that contains
+  *                     the configuration information for the specified USART Stream.  
+  * @param  SrcAddress pointer to The source memory Buffer address
+  * @param  DstAddress pointer to The destination memory Buffer address
+  * @param  SecondMemAddress pointer to The second memory Buffer address in case of multi buffer Transfer  
+  * @param  DataLength The length of data to be transferred from source to destination
+  * @retval none
+  */
+static void USART_RxDMA_MultiBuffer_Init(UART_HandleTypeDef *huart, uint32_t *DstAddress, uint32_t *SecondMemAddress, uint32_t DataLength){
+
+ huart->ReceptionType = HAL_UART_RECEPTION_TOIDLE;
+
+ huart->RxXferSize    = DataLength * 2;
+
+ SET_BIT(huart->Instance->CR3,USART_CR3_DMAR);
+
+ __HAL_UART_ENABLE_IT(huart, UART_IT_IDLE); 
+		
+  do{
+      __HAL_DMA_DISABLE(huart->hdmarx);
+  }while(((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->CR & DMA_SxCR_EN);
+
+  /* Configure the source memory Buffer address  */
+  ((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->PAR = (uint32_t)&huart->Instance->RDR;
+
+  /* Configure the destination memory Buffer address */
+  ((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->M0AR = (uint32_t)DstAddress;
+
+  /* Configure DMA Stream destination address */
+  ((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->M1AR = (uint32_t)SecondMemAddress;
+
+  /* Configure the length of data to be transferred from source to destination */
+  ((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->NDTR = DataLength;
+
+  /* Enable double memory buffer */
+  SET_BIT(((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->CR, DMA_SxCR_DBM);
+
+  /* Enable DMA */
+  __HAL_DMA_ENABLE(huart->hdmarx);	
+	
+	
+}
+
+
+
+/**
+  * @brief  USER USART5 Reception Event Callback.(SBUS remote_ctrl)
+  * @param  huart UART handle
+  * @param  Size  Number of data available in application reception buffer (indicates a position in
+  *               reception buffer until which, data are available)
+  * @retval None
+  */
+static void USER_USART5_RxHandler(UART_HandleTypeDef *huart,uint16_t Size){
+
+    /* Current memory buffer used is Memory 0 */
+  if(((((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->CR) & DMA_SxCR_CT ) == RESET){
+		
+					/* Disable DMA */
+					__HAL_DMA_DISABLE(huart->hdmarx);
+          
+				  /* Switch Memory 0 to Memory 1*/
+					((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->CR |= DMA_SxCR_CT;
+					
+				  /* Reset the receive count */
+					__HAL_DMA_SET_COUNTER(huart->hdmarx,SBUS_RX_BUF_NUM*2);
+
+				  /* Juge whether size is equal to the length of the received data */
+					if(Size == SBUS_RX_BUF_NUM)
+					{
+					
+						/* Memory 0 data update to remote_ctrl*/
+						SBUS_TO_RC(SBUS_MultiRx_Buf[0], &remote_ctrl);
+            detect_hook(DBUSTOE);
+
+					
+					}
+					
+			}
+			/* Current memory buffer used is Memory 1 */
+			else{
+					/* Disable DMA */
+					__HAL_DMA_DISABLE(huart->hdmarx);
+				 
+				  /* Switch Memory 1 to Memory 0*/
+					((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->CR &= ~(DMA_SxCR_CT);
+				
+					/* Reset the receive count */
+					__HAL_DMA_SET_COUNTER(huart->hdmarx,SBUS_RX_BUF_NUM*2);
+
+					if(Size == SBUS_RX_BUF_NUM)
+					{
+						/* Memory 1 to data update to remote_ctrl*/
+						SBUS_TO_RC(SBUS_MultiRx_Buf[1],&remote_ctrl);
+            detect_hook(DBUSTOE);
+
+					}
+					
+			}
+			
+}
+
+/**
+  * @brief  USER USART1 Reception Event Callback.(Referee_System)
+  * @param  huart UART handle
+  * @param  Size  Number of data available in application reception buffer (indicates a position in
+  *               reception buffer until which, data are available)
+  * @retval None
+  */
+void USER_USART1_RxHandler(UART_HandleTypeDef *huart)
+{ 
+
+	if ((((DMA_Stream_TypeDef *)huart1.hdmarx->Instance)->CR & DMA_SxCR_CT) == RESET)
+	{
+		__HAL_DMA_DISABLE(huart1.hdmarx);
+		Referee_System.this_time_rx_len = RS_RX_BUF_NUM - __HAL_DMA_GET_COUNTER(huart1.hdmarx);
+		__HAL_DMA_SET_COUNTER(huart1.hdmarx, RS_RX_BUF_NUM);
+		((DMA_Stream_TypeDef *)huart1.hdmarx->Instance)->CR |= DMA_SxCR_CT;
+		__HAL_DMA_ENABLE(huart1.hdmarx);
+		
+		Referee_Data_Process(Referee_System.RS_rx_buf[0]);
+//		DetectHook(REFEREE_TOE);
+	}
+	else
+	{
+		__HAL_DMA_DISABLE(huart1.hdmarx);
+		Referee_System.this_time_rx_len = RS_RX_BUF_NUM - __HAL_DMA_GET_COUNTER(huart1.hdmarx);
+		__HAL_DMA_SET_COUNTER(huart1.hdmarx, RS_RX_BUF_NUM);
+		((DMA_Stream_TypeDef *)huart1.hdmarx->Instance)->CR &= ~(DMA_SxCR_CT);
+		__HAL_DMA_ENABLE(huart1.hdmarx);
+		
+		Referee_Data_Process(Referee_System.RS_rx_buf[1]);
+//		DetectHook(REFEREE_TOE);
+	}
+}
+
+/**
+  * @brief  USER USART10 Reception Event Callback.
+  * @param  huart UART handle
+  * @param  Size  Number of data available in application reception buffer (indicates a position in
+  *               reception buffer until which, data are available)
+  * @retval None
+  */
+static void USER_USART10_RxHandler(UART_HandleTypeDef *huart,uint16_t Size){
+
+	
+}
+
+/**
+  * @brief  USER USART3 Reception Event Callback.
+  * @param  huart UART handle
+  * @param  Size  Number of data available in application reception buffer (indicates a position in
+  *               reception buffer until which, data are available)
+  * @retval None
+  */
+static void USER_USART3_RxHandler(UART_HandleTypeDef *huart,uint16_t Size){
+
+	
+}
+
+/**
+  * @brief  USER USART2 Reception Event Callback.
+  * @param  huart UART handle
+  * @param  Size  Number of data available in application reception buffer (indicates a position in
+  *               reception buffer until which, data are available)
+  * @retval None
+  */
+static void USER_USART2_RxHandler(UART_HandleTypeDef *huart,uint16_t Size){
+
+	
+}
+
+/**
+  * @brief  Reception Event Callback (Rx event notification called after use of advanced reception service).
+  * @param  huart UART handle
+  * @param  Size  Number of data available in application reception buffer (indicates a position in
+  *               reception buffer until which, data are available)
+  * @retval None
+  */
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart,uint16_t Size)
+{
+	 if(huart == &huart5){
+	
+		  USER_USART5_RxHandler(huart,Size);
+			
+	 } 
+	 
+	  else if (huart->Instance == USART1){
+	 
+      USER_USART1_RxHandler(&huart1);
+			
+	 }
+	
+   huart->ReceptionType = HAL_UART_RECEPTION_TOIDLE;
+	
+  /* Enalbe IDLE interrupt */
+  __HAL_UART_ENABLE_IT(huart, UART_IT_IDLE);
+	
+  /* Enable the DMA transfer for the receiver request */
+  SET_BIT(huart->Instance->CR3, USART_CR3_DMAR);
+	
+  /* Enable DMA */
+  __HAL_DMA_ENABLE(huart->hdmarx);
+	 
+}

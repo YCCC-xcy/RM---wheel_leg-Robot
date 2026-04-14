@@ -1,0 +1,24 @@
+{
+  "configurations": [
+    {
+      "name": "windows-gcc-x64",
+      "includePath": [
+        "${workspaceFolder}/**"
+      ],
+      "defines": [
+        "_DEBUG",
+        "UNICODE",
+        "_UNICODE",
+        "USE_HAL_DRIVER",
+        "STM32H723xx"
+      ],
+      "intelliSenseMode": "windows-gcc-x64",
+      "configurationProvider": "cl.eide",
+      "mergeConfigurations": false,
+      "cStandard": "${default}",
+      "cppStandard": "${default}",
+      "compilerPath": "F:/轮腿/mingw64/bin/gcc.exe"
+    }
+  ],
+  "version": 4
+}

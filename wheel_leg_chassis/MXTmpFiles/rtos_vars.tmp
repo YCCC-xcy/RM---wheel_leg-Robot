@@ -1,0 +1,11 @@
+osThreadId defaultTaskHandle;
+osThreadId KeyTaskHandle;
+uint32_t KeyTaskBuffer[ 128 ];
+osStaticThreadDef_t KeyTaskControlBlock;
+osThreadId LcdTaskHandle;
+uint32_t LcdTaskBuffer[ 256 ];
+osStaticThreadDef_t LcdTaskControlBlock;
+osThreadId ImuTaskHandle;
+uint32_t ImuTaskBuffer[ 1024 ];
+osStaticThreadDef_t ImuTaskControlBlock;
+osThreadId MotorTaskHandle;

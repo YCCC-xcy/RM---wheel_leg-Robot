@@ -1,0 +1,11 @@
+.\wheel_leg_3_gimbal\user_lib_1.o: ..\algorithm\user_lib.c
+.\wheel_leg_3_gimbal\user_lib_1.o: ..\algorithm\force_fpu.h
+.\wheel_leg_3_gimbal\user_lib_1.o: ..\algorithm\user_lib.h
+.\wheel_leg_3_gimbal\user_lib_1.o: ../App/struct_typedef.h
+.\wheel_leg_3_gimbal\user_lib_1.o: D:\keil5\ARM\CMSIS\5.0.1\CMSIS\Include\arm_math.h
+.\wheel_leg_3_gimbal\user_lib_1.o: D:\keil5\ARM\CMSIS\5.0.1\CMSIS\Include\core_cm7.h
+.\wheel_leg_3_gimbal\user_lib_1.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
+.\wheel_leg_3_gimbal\user_lib_1.o: D:\keil5\ARM\CMSIS\5.0.1\CMSIS\Include\cmsis_compiler.h
+.\wheel_leg_3_gimbal\user_lib_1.o: D:\keil5\ARM\CMSIS\5.0.1\CMSIS\Include\cmsis_armcc.h
+.\wheel_leg_3_gimbal\user_lib_1.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h
+.\wheel_leg_3_gimbal\user_lib_1.o: D:\keil5\ARM\ARMCC\Bin\..\include\math.h

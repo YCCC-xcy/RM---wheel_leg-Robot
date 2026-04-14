@@ -1,0 +1,24 @@
+{
+    "folders": [
+        {
+            "path": "."
+        }
+    ],
+    "settings": {
+        "files.associations": {
+            "*.c": "cpp",
+            "dm_motor_drv.h": "c",
+            "fdcan.h": "c",
+            "main.h": "c",
+            "motor_task.h": "c",
+            "stm32h7xx_hal.h": "c",
+            "dm_motor_ctrl.h": "c",
+            "bsp_fdcan.h": "c",
+            "bsp_user_key.h": "c",
+            "imu_task.h": "c",
+            "cmsis_os.h": "c",
+            "bmi088driver.h": "c"
+        }
+    },
+    "extensions": {}
+}

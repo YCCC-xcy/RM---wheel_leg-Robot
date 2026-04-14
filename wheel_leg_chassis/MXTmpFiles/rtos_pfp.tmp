@@ -1,0 +1,5 @@
+void StartDefaultTask(void const * argument);
+void KeyTask_Entry(void const * argument);
+void LcdTask_Entry(void const * argument);
+void ImuTask_Entry(void const * argument);
+void MotorTask_F(void const * argument);#n
